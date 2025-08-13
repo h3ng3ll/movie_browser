@@ -25,6 +25,7 @@ class MoviesPageBloc extends Bloc<MoviesPageEvent, MoviesPageState> {
             logConfig: ConfigLogger(
               showInfoLogs: true,
               showLogs: true,
+              showErrorLogs: true,
             ),
           ),
         ),
@@ -60,14 +61,6 @@ class MoviesPageBloc extends Bloc<MoviesPageEvent, MoviesPageState> {
       final moviesPgState = MoviePgState.fromJson(
         res as Map<String, dynamic>,
       );
-      // final moviesPgState = MoviePgState(
-      //   page: res['page'],
-      //   totalPages: res[],
-      //   results: _serializeMovies(
-      //     res,
-      //   ),
-      // );
-
       emit(
         state.copyWith(
           moviesPgState: moviesPgState,

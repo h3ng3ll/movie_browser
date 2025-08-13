@@ -49,6 +49,7 @@ class _MoviesBuilderState extends State<MoviesBuilder> {
           onTap: () => widget.onTap(
             movie,
           ),
+          isFavorite: false,
         );
       },
     );

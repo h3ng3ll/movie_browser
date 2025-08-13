@@ -14,7 +14,9 @@ class MoviesPage extends StatelessWidget {
   void onTapMovie(BuildContext context, Movie movie) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => MovieDetailedPage(),
+        builder: (_) => MoviesDetailedPage(
+          movie: movie,
+        ),
       ),
     );
   }

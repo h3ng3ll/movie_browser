@@ -6,11 +6,13 @@ import '../../widgets/custom_container.dart';
 class BuildMovieItem extends StatelessWidget {
   final VoidCallback onTap;
   final Movie movie;
+  final bool isFavorite;
 
   const BuildMovieItem({
     super.key,
     required this.movie,
     required this.onTap,
+    required this.isFavorite,
   });
 
   String getImageUrl(String path, {String size = 'w500'}) {
@@ -25,6 +27,7 @@ class BuildMovieItem extends StatelessWidget {
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
           // Постер
           ClipRRect(
@@ -54,6 +57,7 @@ class BuildMovieItem extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Название
                 Text(
@@ -71,7 +75,7 @@ class BuildMovieItem extends StatelessWidget {
                 // Дата выхода
                 if (movie.releaseDate != null)
                   Text(
-                    'Дата выхода: ${movie.releaseDate}',
+                    'Дата выхода: ${movie.title}',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.white.withOpacity(0.8),
@@ -99,6 +103,12 @@ class BuildMovieItem extends StatelessWidget {
                   ],
                 ),
               ],
+            ),
+          ),
+          Center(
+            child: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: Colors.white,
             ),
           ),
         ],

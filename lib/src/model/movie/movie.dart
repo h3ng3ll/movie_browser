@@ -8,6 +8,7 @@ part 'movie.g.dart';
 @freezed
 sealed class Movie with _$Movie {
   const factory Movie({
+    required int id,
 
     required bool? adult,
     @JsonKey(name: 'original_title')
@@ -21,6 +22,7 @@ sealed class Movie with _$Movie {
     required String? posterPath,
     @JsonKey(name: 'vote_average')
     required double? voteAverage,
+    required String? title,
 
   }) = _Movie;
 

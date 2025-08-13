@@ -7,6 +7,7 @@ part of 'movie.dart';
 // **************************************************************************
 
 _Movie _$MovieFromJson(Map<String, dynamic> json) => _Movie(
+  id: (json['id'] as num).toInt(),
   adult: json['adult'] as bool?,
   originalTitle: json['original_title'] as String?,
   overview: json['overview'] as String?,
@@ -14,9 +15,11 @@ _Movie _$MovieFromJson(Map<String, dynamic> json) => _Movie(
   releaseDate: json['release_date'] as String?,
   posterPath: json['poster_path'] as String?,
   voteAverage: (json['vote_average'] as num?)?.toDouble(),
+  title: json['title'] as String?,
 );
 
 Map<String, dynamic> _$MovieToJson(_Movie instance) => <String, dynamic>{
+  'id': instance.id,
   'adult': instance.adult,
   'original_title': instance.originalTitle,
   'overview': instance.overview,
@@ -24,4 +27,5 @@ Map<String, dynamic> _$MovieToJson(_Movie instance) => <String, dynamic>{
   'release_date': instance.releaseDate,
   'poster_path': instance.posterPath,
   'vote_average': instance.voteAverage,
+  'title': instance.title,
 };
