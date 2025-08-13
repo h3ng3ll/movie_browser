@@ -25,14 +25,33 @@ class MoviesPage extends StatelessWidget {
     );
   }
 
+  void load(
+    BuildContext context,
+  ) {
+    context.read<MoviesPageBloc>().add(
+      MoviesPageEvent.fetchTrending(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: BlocBuilder<MoviesPageBloc, MoviesPageState>(
         builder: (context, state) {
           if (state.status == MoviesPageStatus.failed) {
-            return ErrorPage(
-              message: state.errorMessage,
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ErrorPage(
+                  message: state.errorMessage,
+                ),
+                ElevatedButton(
+                  onPressed: () => load(context),
+                  child: Text(
+                    'Try Again',
+                  ),
+                ),
+              ],
             );
           } else if (state.status == MoviesPageStatus.loading) {
             return LoadingDataWidget();
