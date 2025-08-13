@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'src/bloc/movie_liked_bloc/movie_liked_bloc.dart';
 import 'src/pages/movies_page.dart';
 
 void main() async {
@@ -15,13 +17,20 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+    return BlocProvider(
+      create: (_) => MovieLikedBloc()
+        ..add(
+          MovieLikedEvent.fetch(),
+        ),
+      child: MaterialApp(
+        title: 'Flutter Demo',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.deepPurple,
+          ),
+        ),
+        home: MoviesPage(),
       ),
-      home: MoviesPage(),
     );
   }
 }

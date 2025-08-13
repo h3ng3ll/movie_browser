@@ -1,67 +1,59 @@
-
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-
+import '../../../bloc/movie_liked_bloc/movie_liked_bloc.dart';
 import '../../../model/movie/movie.dart';
 import '../../../widgets/custom_container.dart';
 
-class MoviesDetailedPage extends StatefulWidget {
+class MoviesDetailedPage extends StatelessWidget {
   final Movie movie;
-  final bool initialFavorite;
-  final ValueChanged<bool>? onFavoriteChanged;
 
   const MoviesDetailedPage({
     super.key,
     required this.movie,
-    this.initialFavorite = false,
-    this.onFavoriteChanged,
   });
 
-  @override
-  State<MoviesDetailedPage> createState() => _MoviesDetailedPageState();
-}
-
-class _MoviesDetailedPageState extends State<MoviesDetailedPage> {
-  late bool _isFavorite;
-
-  @override
-  void initState() {
-    super.initState();
-    _isFavorite = widget.initialFavorite;
-  }
-
-  String get _title =>
-      widget.movie.originalTitle ??
-          widget.movie.title ??
-          'Без названия';
+  String get _title => movie.originalTitle ?? movie.title ?? 'Без названия';
 
   String? get _year {
-    final rd = widget.movie.releaseDate;
+    final rd = movie.releaseDate;
     if (rd == null) return null;
     return rd.length >= 4 ? rd.substring(0, 4) : rd;
   }
 
-  String get _overview =>
-      widget.movie.overview?.trim().isNotEmpty == true
-          ? widget.movie.overview!.trim()
-          : 'Описание недоступно.';
+  String get _overview => movie.overview?.trim().isNotEmpty == true
+      ? movie.overview!.trim()
+      : 'Описание недоступно.';
 
-  String? get _posterPath => widget.movie.posterPath;
+  String? get _posterPath => movie.posterPath;
 
   String _imageUrl(String path, {String size = 'w500'}) {
     return 'https://image.tmdb.org/t/p/$size$path';
   }
 
-  void _toggleFavorite() {
-    setState(() => _isFavorite = !_isFavorite);
-    widget.onFavoriteChanged?.call(_isFavorite);
+  void _toggleFavorite(BuildContext context, bool isLiked) {
+    context.read<MovieLikedBloc>().add(
+      MovieLikedEvent.toggle(
+        movie: movie,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textColor = Colors.black;
+
+    final bool isLiked = context
+        .watch<MovieLikedBloc>()
+        .state
+        .movieLiked
+        .map(
+          (e) => e.movie.id,
+        )
+        .contains(
+          movie.id,
+        );
 
     return Scaffold(
       appBar: AppBar(
@@ -82,22 +74,21 @@ class _MoviesDetailedPageState extends State<MoviesDetailedPage> {
                 borderRadius: BorderRadius.circular(16),
                 child: _posterPath != null
                     ? AspectRatio(
-                  aspectRatio: 2 / 3, // классическое соотношение постера
-                  child: Image.network(
-                    _imageUrl(_posterPath!, size: 'w780'),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _PosterFallback(),
-                    loadingBuilder: (ctx, child, progress) {
-                      if (progress == null) return child;
-                      return const _PosterShimmer();
-                    },
-                  ),
-                )
+                        aspectRatio: 2 / 3,
+                        child: Image.network(
+                          _imageUrl(_posterPath!, size: 'w780'),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _PosterFallback(),
+                          loadingBuilder: (ctx, child, progress) {
+                            if (progress == null) return child;
+                            return const _PosterShimmer();
+                          },
+                        ),
+                      )
                     : const _PosterFallback(),
               ),
               const SizedBox(height: 16),
 
-              // Заголовок + Год
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -118,14 +109,18 @@ class _MoviesDetailedPageState extends State<MoviesDetailedPage> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.06),
+                        color: Colors.black.withValues(
+                          alpha: 0.06,
+                        ),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         _year!,
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: textColor.withOpacity(0.75),
+                          color: textColor.withValues(
+                            alpha: 0.75,
+                          ),
                         ),
                       ),
                     ),
@@ -135,19 +130,24 @@ class _MoviesDetailedPageState extends State<MoviesDetailedPage> {
               const SizedBox(height: 12),
 
               CustomContainer(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                onTap: _toggleFavorite,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                onTap: () => _toggleFavorite(
+                  context,
+                  isLiked,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      _isFavorite ? Icons.favorite : Icons.favorite_border,
+                      isLiked ? Icons.favorite : Icons.favorite_border,
                       color: Colors.white,
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      _isFavorite
+                      isLiked
                           ? 'Удалить из избранного'
                           : 'Добавить в избранное',
                       style: const TextStyle(
@@ -160,9 +160,8 @@ class _MoviesDetailedPageState extends State<MoviesDetailedPage> {
               ),
               const SizedBox(height: 18),
 
-              // Заголовок описания
               Text(
-                'Полное описание',
+                'Full description',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: textColor,
@@ -170,20 +169,25 @@ class _MoviesDetailedPageState extends State<MoviesDetailedPage> {
               ),
               const SizedBox(height: 8),
 
-              // Описание
               Container(
                 width: double.infinity,
-                padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withValues(
+                    alpha: 0.04,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   _overview,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     height: 1.35,
-                    color: textColor.withOpacity(0.9),
+                    color: textColor.withValues(
+                      alpha: 0.9,
+                    ),
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../bloc/movie_liked_bloc/movie_liked_bloc.dart';
 import '../model/movie/movie.dart';
 import '../routes/presentation/error_page.dart';
 import '../routes/presentation/loading_data_widget.dart';
@@ -29,6 +30,17 @@ class MoviesPage extends StatelessWidget {
     );
   }
 
+  void onTapLikedButton(
+    BuildContext context,
+    Movie movie,
+  ) {
+    context.read<MovieLikedBloc>().add(
+      MovieLikedEvent.toggle(
+        movie: movie,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -38,6 +50,7 @@ class MoviesPage extends StatelessWidget {
         ),
       child: Scaffold(
         appBar: AppBar(
+
           actions: [
             Spacer(),
             Row(
@@ -45,6 +58,9 @@ class MoviesPage extends StatelessWidget {
               children: [
                 Text(
                   'Movies',
+                  style: TextStyle(
+                    fontSize: 24
+                  ),
                 ),
               ],
             ),
@@ -69,6 +85,10 @@ class MoviesPage extends StatelessWidget {
               ),
               loadMore: () => loadMore(
                 context,
+              ),
+              onTapLikedButton: (Movie movie) => onTapLikedButton(
+                context,
+                movie,
               ),
             );
           },
