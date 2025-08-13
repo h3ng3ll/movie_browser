@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'src/bloc/movie_liked_bloc/movie_liked_bloc.dart';
-import 'src/pages/movies_page.dart';
+import 'src/pages/widgets/movies_tab_bar.dart';
 
 void main() async {
   await dotenv.load(
@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
             seedColor: Colors.deepPurple,
           ),
         ),
-        home: MoviesPage(),
+        home: MoviesTabBar(),
       ),
     );
   }

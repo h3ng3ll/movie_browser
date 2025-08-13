@@ -22,7 +22,6 @@ class CustomContainer extends StatelessWidget {
     this.gradient,
   });
 
-
   @override
   Widget build(BuildContext context) {
     final defaultRadius = BorderRadius.circular(16);
@@ -52,7 +51,9 @@ class CustomContainer extends StatelessWidget {
               offset: const Offset(0, 8),
               blurRadius: 16,
               spreadRadius: 0,
-              color: Colors.deepPurple.withOpacity(0.3),
+              color: Colors.deepPurple.withValues(
+                alpha: 0.3,
+              ),
             ),
           ],
         ),
